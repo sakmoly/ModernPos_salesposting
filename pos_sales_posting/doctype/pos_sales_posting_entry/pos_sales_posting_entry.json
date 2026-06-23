@@ -1,0 +1,380 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "autoname": "naming_series:",
+  "creation": "2024-01-01 00:00:00",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "process_pos_sales_posting",
+    "business_date",
+    "store",
+    "pos_profile",
+    "status",
+    "column_break_header",
+    "default_customer",
+    "amended_from",
+    "section_break_sales",
+    "total_sales",
+    "total_returns",
+    "total_net_sales",
+    "column_break_sales",
+    "count_sales_invoices",
+    "count_return_invoices",
+    "section_break_vat",
+    "total_vat",
+    "total_return_vat",
+    "total_net_vat",
+    "section_break_cash",
+    "opening_amount",
+    "closing_amount",
+    "deposit",
+    "column_break_cash",
+    "cash_in",
+    "cash_out",
+    "section_break_payments",
+    "payment_summary",
+    "section_break_posting",
+    "pos_closing_entry",
+    "consolidated_sales_invoice",
+    "consolidated_return_invoice",
+    "deposit_journal_entry",
+    "commission_journal_entry",
+    "cash_movement_journal_entry",
+    "column_break_posting",
+    "error_message",
+    "section_break_remarks",
+    "remarks"
+  ],
+  "fields": [
+    {
+      "default": "PSPE-.YYYY.-",
+      "fieldname": "naming_series",
+      "fieldtype": "Series",
+      "label": "Series",
+      "no_copy": 1,
+      "reqd": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "process_pos_sales_posting",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Process POS Sales Posting",
+      "options": "Process POS Sales Posting",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "business_date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "Business Date",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "store",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Store (Warehouse)",
+      "options": "Warehouse",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "pos_profile",
+      "fieldtype": "Link",
+      "label": "POS Profile",
+      "options": "POS Profile",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "Draft",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "no_copy": 1,
+      "options": "Draft\nQueue\nRunning\nPosted\nFailed\nCancelled",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_header",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "default_customer",
+      "fieldtype": "Link",
+      "label": "Default Customer",
+      "options": "Customer",
+      "read_only": 1
+    },
+    {
+      "fieldname": "amended_from",
+      "fieldtype": "Link",
+      "label": "Amended From",
+      "no_copy": 1,
+      "options": "POS Sales Posting Entry",
+      "print_hide": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_break_sales",
+      "fieldtype": "Section Break",
+      "label": "Sales Summary"
+    },
+    {
+      "fieldname": "total_sales",
+      "fieldtype": "Currency",
+      "label": "Total Sales (Excl. VAT)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_returns",
+      "fieldtype": "Currency",
+      "label": "Total Returns (Excl. VAT)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_net_sales",
+      "fieldtype": "Currency",
+      "label": "Net Sales",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_sales",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "count_sales_invoices",
+      "fieldtype": "Int",
+      "label": "Count of Sales Invoices",
+      "read_only": 1
+    },
+    {
+      "fieldname": "count_return_invoices",
+      "fieldtype": "Int",
+      "label": "Count of Return Invoices",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_break_vat",
+      "fieldtype": "Section Break",
+      "label": "VAT Summary"
+    },
+    {
+      "fieldname": "total_vat",
+      "fieldtype": "Currency",
+      "label": "Total VAT",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_return_vat",
+      "fieldtype": "Currency",
+      "label": "Total Return VAT",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_net_vat",
+      "fieldtype": "Currency",
+      "label": "Net VAT",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_break_cash",
+      "fieldtype": "Section Break",
+      "label": "Cash Flow Summary"
+    },
+    {
+      "fieldname": "opening_amount",
+      "fieldtype": "Currency",
+      "label": "Opening Amount",
+      "read_only": 1
+    },
+    {
+      "fieldname": "closing_amount",
+      "fieldtype": "Currency",
+      "label": "Closing Amount",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deposit",
+      "fieldtype": "Currency",
+      "label": "Deposit",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_cash",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "cash_in",
+      "fieldtype": "Currency",
+      "label": "Cash In",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cash_out",
+      "fieldtype": "Currency",
+      "label": "Cash Out (Drop)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_break_payments",
+      "fieldtype": "Section Break",
+      "label": "Payment Mode Summary"
+    },
+    {
+      "fieldname": "payment_summary",
+      "fieldtype": "Table",
+      "label": "Payment Summary",
+      "options": "POS Sales Posting Payment Summary"
+    },
+    {
+      "fieldname": "section_break_opening",
+      "fieldtype": "Section Break",
+      "label": "POS Opening Entries"
+    },
+    {
+      "fieldname": "opening_entries",
+      "fieldtype": "Table",
+      "label": "Opening Entries",
+      "options": "POS Sales Posting Opening Entry",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_break_posting",
+      "fieldtype": "Section Break",
+      "label": "Posted Documents",
+      "collapsible": 1
+    },
+    {
+      "fieldname": "pos_closing_entry",
+      "fieldtype": "Link",
+      "label": "POS Closing Entry",
+      "options": "POS Closing Entry",
+      "read_only": 1
+    },
+    {
+      "fieldname": "consolidated_sales_invoice",
+      "fieldtype": "Link",
+      "label": "Consolidated Sales Invoice",
+      "options": "Sales Invoice",
+      "read_only": 1
+    },
+    {
+      "fieldname": "consolidated_return_invoice",
+      "fieldtype": "Link",
+      "label": "Consolidated Return Invoice",
+      "options": "Sales Invoice",
+      "read_only": 1
+    },
+    {
+      "fieldname": "deposit_journal_entry",
+      "fieldtype": "Link",
+      "label": "Deposit Journal Entry",
+      "options": "Journal Entry",
+      "read_only": 1
+    },
+    {
+      "fieldname": "commission_journal_entry",
+      "fieldtype": "Link",
+      "label": "Commission Journal Entry",
+      "options": "Journal Entry",
+      "read_only": 1
+    },
+    {
+      "fieldname": "cash_movement_journal_entry",
+      "fieldtype": "Link",
+      "label": "Cash Movement Journal Entry",
+      "options": "Journal Entry",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_posting",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "error_message",
+      "fieldtype": "Small Text",
+      "label": "Error / Failure Reason",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_break_remarks",
+      "fieldtype": "Section Break",
+      "label": "Remarks"
+    },
+    {
+      "fieldname": "remarks",
+      "fieldtype": "Small Text",
+      "label": "Remarks"
+    }
+  ],
+  "is_submittable": 0,
+  "links": [],
+  "modified": "2024-01-01 00:00:00",
+  "modified_by": "Administrator",
+  "module": "POS Posting",
+  "name": "POS Sales Posting Entry",
+  "naming_rule": "By \"Naming Series\" field",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 0,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts User",
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [
+    {
+      "color": "Gray",
+      "title": "Draft"
+    },
+    {
+      "color": "Yellow",
+      "title": "Queue"
+    },
+    {
+      "color": "Blue",
+      "title": "Running"
+    },
+    {
+      "color": "Green",
+      "title": "Posted"
+    },
+    {
+      "color": "Red",
+      "title": "Failed"
+    },
+    {
+      "color": "Red",
+      "title": "Cancelled"
+    }
+  ],
+  "title_field": "store",
+  "track_changes": 1
+}

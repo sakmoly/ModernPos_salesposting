@@ -1,0 +1,2 @@
+include requirements.txt
+recursive-include pos_sales_posting *.json *.js *.css *.html *.py *.txt *.md

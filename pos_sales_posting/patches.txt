@@ -1,0 +1,3 @@
+pos_sales_posting.patches.v1_0.install_custom_fields
+pos_sales_posting.patches.v1_1.add_commission_fixed_amount_and_store_account
+pos_sales_posting.patches.v1_2.add_pos_auto_posting_schedule

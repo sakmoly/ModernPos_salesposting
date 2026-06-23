@@ -1,0 +1,79 @@
+/* ============================================================
+   POS Sales Posting — Custom Styles
+   Aligns with ERPNext's design language (CSS variables,
+   card patterns, pill badges, responsive grid).
+   ============================================================ */
+
+/* ---- Progress bar animation ---- */
+.psp-dashboard .progress-bar-fill {
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---- Store status card hover ---- */
+.psp-store-card {
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+    cursor: default;
+}
+.psp-store-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+}
+
+/* ---- KPI card hover ---- */
+.psp-kpi-card {
+    transition: box-shadow 0.2s ease;
+}
+.psp-kpi-card:hover {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.10);
+}
+
+/* ---- Pulsing indicator for Running state ---- */
+@keyframes psp-pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.35; }
+}
+.psp-running-pulse {
+    animation: psp-pulse 1.4s ease-in-out infinite;
+}
+
+/* ---- Payment summary table: editable actual_amount highlight ---- */
+.pos-sales-posting-entry .grid-row .col[data-fieldname="actual_amount"] input {
+    border-color: var(--primary) !important;
+    background: var(--primary-light) !important;
+}
+
+/* ---- Positive / negative difference coloring ---- */
+.psp-diff-positive { color: var(--blue-600); font-weight: 600; }
+.psp-diff-negative { color: var(--red-600);  font-weight: 600; }
+.psp-diff-zero     { color: var(--green-600); font-weight: 600; }
+
+/* ---- Dashboard section header ---- */
+.form-dashboard .section-head {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--heading-color);
+    text-transform: uppercase;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--primary);
+    margin-bottom: 12px;
+}
+
+/* ---- Status badge pill ---- */
+.psp-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+/* ---- Mobile responsiveness ---- */
+@media (max-width: 768px) {
+    .psp-dashboard [style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+    }
+}

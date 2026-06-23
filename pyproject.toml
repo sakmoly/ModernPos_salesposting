@@ -1,0 +1,14 @@
+[tool.poetry]
+name = "pos_sales_posting"
+version = "1.0.0"
+description = "POS Sales Posting automation for ERPNext"
+authors = ["Your Company <info@yourcompany.com>"]
+license = "MIT"
+
+[tool.poetry.dependencies]
+python = "^3.10"
+frappe = "*"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,87 @@
+{
+  "actions": [],
+  "creation": "2024-01-01 00:00:00",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "store",
+    "status",
+    "total_opening_entries",
+    "total_processed",
+    "total_pending",
+    "column_break_1",
+    "pos_sales_posting_entry",
+    "remarks"
+  ],
+  "fields": [
+    {
+      "fieldname": "store",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Store (Warehouse)",
+      "options": "Warehouse",
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "default": "Queue",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "options": "Queue\nRunning\nCompleted\nPending\nFailed",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_opening_entries",
+      "fieldtype": "Int",
+      "in_list_view": 1,
+      "label": "Total Opening Entries",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_processed",
+      "fieldtype": "Int",
+      "in_list_view": 1,
+      "label": "Total Processed",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_pending",
+      "fieldtype": "Int",
+      "in_list_view": 1,
+      "label": "Total Pending (Not Ready to Close)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "pos_sales_posting_entry",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "POS Sales Posting Entry",
+      "options": "POS Sales Posting Entry",
+      "read_only": 1
+    },
+    {
+      "fieldname": "remarks",
+      "fieldtype": "Small Text",
+      "label": "Remarks",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "istable": 1,
+  "links": [],
+  "modified": "2024-01-01 00:00:00",
+  "modified_by": "Administrator",
+  "module": "POS Posting",
+  "name": "Process POS Sales Posting Store",
+  "owner": "Administrator",
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

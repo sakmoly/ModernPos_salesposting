@@ -1,0 +1,67 @@
+{
+  "doctype": "DocType",
+  "name": "POS Sales Posting Opening Entry",
+  "module": "POS Posting",
+  "istable": 1,
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "fields": [
+    {
+      "fieldname": "pos_opening_entry",
+      "fieldtype": "Link",
+      "label": "POS Opening Entry",
+      "options": "POS Opening Entry",
+      "in_list_view": 1,
+      "read_only": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "pos_profile",
+      "fieldtype": "Link",
+      "label": "POS Profile",
+      "options": "POS Profile",
+      "in_list_view": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "cashier",
+      "fieldtype": "Link",
+      "label": "Cashier",
+      "options": "User",
+      "in_list_view": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Status",
+      "options": "Open\nClosed\nConsolidated",
+      "in_list_view": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "opening_amount",
+      "fieldtype": "Currency",
+      "label": "Opening Amount",
+      "in_list_view": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "closing_amount",
+      "fieldtype": "Currency",
+      "label": "Closing Amount",
+      "in_list_view": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "ready_to_close",
+      "fieldtype": "Check",
+      "label": "Ready to Close",
+      "in_list_view": 1,
+      "read_only": 1
+    }
+  ],
+  "permissions": [],
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

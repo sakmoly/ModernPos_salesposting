@@ -1,0 +1,128 @@
+{
+  "actions": [],
+  "allow_rename": 0,
+  "autoname": "naming_series:",
+  "creation": "2024-01-01 00:00:00",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "business_date",
+    "status",
+    "column_break_1",
+    "amended_from",
+    "section_break_stores",
+    "stores",
+    "section_break_notes",
+    "remarks"
+  ],
+  "fields": [
+    {
+      "default": "PSP-.YYYY.-",
+      "fieldname": "naming_series",
+      "fieldtype": "Series",
+      "label": "Series",
+      "no_copy": 1,
+      "print_hide": 1,
+      "reqd": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "business_date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "Business Date",
+      "reqd": 1
+    },
+    {
+      "default": "Queued",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "no_copy": 1,
+      "options": "Queued\nRunning\nCompleted\nPartially Completed\nClosed",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "amended_from",
+      "fieldtype": "Link",
+      "label": "Amended From",
+      "no_copy": 1,
+      "options": "Process POS Sales Posting",
+      "print_hide": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_break_stores",
+      "fieldtype": "Section Break",
+      "label": "Store Processing Status"
+    },
+    {
+      "fieldname": "stores",
+      "fieldtype": "Table",
+      "label": "Stores",
+      "options": "Process POS Sales Posting Store",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_break_notes",
+      "fieldtype": "Section Break",
+      "label": "Notes"
+    },
+    {
+      "fieldname": "remarks",
+      "fieldtype": "Small Text",
+      "label": "Remarks"
+    }
+  ],
+  "is_submittable": 0,
+  "links": [],
+  "modified": "2024-01-01 00:00:00",
+  "modified_by": "Administrator",
+  "module": "POS Posting",
+  "name": "Process POS Sales Posting",
+  "naming_rule": "By \"Naming Series\" field",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts User",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [
+    {"color": "Yellow", "title": "Queued"},
+    {"color": "Blue", "title": "Running"},
+    {"color": "Green", "title": "Completed"},
+    {"color": "Orange", "title": "Partially Completed"},
+    {"color": "Gray", "title": "Closed"}
+  ],
+  "title_field": "business_date",
+  "track_changes": 1
+}

@@ -1,0 +1,166 @@
+{
+  "actions": [],
+  "autoname": "naming_series:",
+  "creation": "2024-01-01 00:00:00",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "from_date",
+    "to_date",
+    "status",
+    "column_break_1",
+    "amended_from",
+    "section_break_progress",
+    "current_date",
+    "total_dates",
+    "dates_completed",
+    "dates_failed",
+    "progress_html",
+    "section_break_log",
+    "log"
+  ],
+  "fields": [
+    {
+      "default": "PAPS-.YYYY.-",
+      "fieldname": "naming_series",
+      "fieldtype": "Series",
+      "label": "Series",
+      "no_copy": 1,
+      "print_hide": 1,
+      "reqd": 1,
+      "set_only_once": 1
+    },
+    {
+      "fieldname": "from_date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "From Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "to_date",
+      "fieldtype": "Date",
+      "in_list_view": 1,
+      "label": "To Date",
+      "reqd": 1
+    },
+    {
+      "default": "Draft",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "no_copy": 1,
+      "options": "Draft\nQueued\nRunning\nCompleted\nPartially Completed\nFailed\nCancelled",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "amended_from",
+      "fieldtype": "Link",
+      "label": "Amended From",
+      "no_copy": 1,
+      "options": "POS Auto Posting Schedule",
+      "print_hide": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_break_progress",
+      "fieldtype": "Section Break",
+      "label": "Progress"
+    },
+    {
+      "fieldname": "current_date",
+      "fieldtype": "Date",
+      "label": "Currently Processing Date",
+      "read_only": 1
+    },
+    {
+      "fieldname": "total_dates",
+      "fieldtype": "Int",
+      "in_list_view": 1,
+      "label": "Total Dates",
+      "read_only": 1
+    },
+    {
+      "fieldname": "dates_completed",
+      "fieldtype": "Int",
+      "in_list_view": 1,
+      "label": "Dates Completed",
+      "read_only": 1
+    },
+    {
+      "fieldname": "dates_failed",
+      "fieldtype": "Int",
+      "label": "Dates with Failures",
+      "read_only": 1
+    },
+    {
+      "fieldname": "progress_html",
+      "fieldtype": "HTML",
+      "label": "Progress Bar",
+      "read_only": 1
+    },
+    {
+      "fieldname": "section_break_log",
+      "fieldtype": "Section Break",
+      "label": "Processing Log",
+      "collapsible": 1
+    },
+    {
+      "fieldname": "log",
+      "fieldtype": "Long Text",
+      "label": "Log",
+      "read_only": 1
+    }
+  ],
+  "links": [],
+  "modified": "2024-01-01 00:00:00",
+  "modified_by": "Administrator",
+  "module": "POS Posting",
+  "name": "POS Auto Posting Schedule",
+  "naming_rule": "By \"Naming Series\" field",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Accounts User",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": [
+    {"color": "Gray",   "title": "Draft"},
+    {"color": "Yellow", "title": "Queued"},
+    {"color": "Blue",   "title": "Running"},
+    {"color": "Green",  "title": "Completed"},
+    {"color": "Orange", "title": "Partially Completed"},
+    {"color": "Red",    "title": "Failed"},
+    {"color": "Gray",   "title": "Cancelled"}
+  ],
+  "title_field": "from_date",
+  "track_changes": 1
+}
