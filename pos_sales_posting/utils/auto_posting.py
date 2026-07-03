@@ -145,20 +145,15 @@ def _run_date(schedule_name: str, date_str: str):
     for entry_name in entries:
         frappe.db.set_value(
             "POS Sales Posting Entry", entry_name,
-            {"status": "Queue", "error_message": ""},
+            {"status": "Running", "error_message": ""},
             update_modified=False,
         )
     frappe.db.commit()
 
-    # Enqueue post_entry for each — these run on "long" workers
+    from pos_sales_posting.utils.posting_engine import post_entry
+
     for entry_name in entries:
-        frappe.enqueue(
-            "pos_sales_posting.utils.posting_engine.post_entry",
-            queue="long",
-            timeout=3600,
-            job_name=f"POS Post | {entry_name}",
-            entry_name=entry_name,
-        )
+        post_entry(entry_name)
     frappe.db.commit()
 
     _wait_for_entries(schedule_name, entries, date_str)

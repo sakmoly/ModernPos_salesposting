@@ -91,5 +91,8 @@ has_permission = {
 doc_events = {
     "Sales Invoice": {
         "before_cancel": "pos_sales_posting.overrides.sales_invoice.before_cancel",
-    }
+    },
+    "POS Closing Entry": {
+        "on_submit": "pos_sales_posting.utils.posting_engine.on_closing_entry_submit",
+    },
 }

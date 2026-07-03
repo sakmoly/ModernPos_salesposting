@@ -1,20 +1,13 @@
 /**
  * POS Sales Posting Entry
- * Allows account users to review, adjust payment actuals, and trigger posting.
- *
- * CHANGE 1: Commission preview calculation in _recalculate_row now includes
- *           commission_fixed_amount per transaction alongside the percentage.
- *           Note: client-side preview uses total actual_amount (not per-swipe)
- *           as an approximation; the authoritative per-swipe calculation runs
- *           server-side in posting_engine._get_commission_for_mode().
+ * Accountants review payment totals and post after all cashier sessions are closed.
+ * Actual amounts are loaded from POS Closing Entry reconciliation (not editable).
  */
 
 frappe.ui.form.on("POS Sales Posting Entry", {
-    // ----------------------------------------------------------------
-    // Lifecycle
-    // ----------------------------------------------------------------
     refresh(frm) {
         _set_readonly_fields(frm);
+        _check_posting_readiness(frm);
         _render_action_buttons(frm);
         _render_summary_dashboard(frm);
         _setup_realtime(frm);
@@ -22,11 +15,10 @@ frappe.ui.form.on("POS Sales Posting Entry", {
     },
 
     onload(frm) {
-        // Make actual_amount editable only when status is Draft
         frm.fields_dict["payment_summary"].grid.update_docfield_property(
             "actual_amount",
             "read_only",
-            frm.doc.status !== "Draft" ? 1 : 0
+            1
         );
     },
 
@@ -48,11 +40,32 @@ frappe.ui.form.on("POS Sales Posting Payment Summary", {
 // UI helpers
 // ----------------------------------------------------------------
 function _set_readonly_fields(frm) {
-    const is_draft = frm.doc.status === "Draft";
-    // Only actual_amount is editable in Draft state
     frm.fields_dict["payment_summary"].grid.update_docfield_property(
-        "actual_amount", "read_only", is_draft ? 0 : 1
+        "actual_amount", "read_only", 1
     );
+}
+
+function _check_posting_readiness(frm) {
+    frm._posting_ready = true;
+    frm._posting_block_message = "";
+
+    if (frm.is_new() || !["Draft", "Failed"].includes(frm.doc.status)) {
+        return;
+    }
+
+    frm._posting_ready = false;
+
+    frappe.call({
+        method: "pos_sales_posting.api.api.get_posting_readiness",
+        args: { entry_name: frm.doc.name },
+        async: false,
+        callback(r) {
+            if (r.message) {
+                frm._posting_ready = !!r.message.can_post;
+                frm._posting_block_message = r.message.message || "";
+            }
+        },
+    });
 }
 
 function _render_action_buttons(frm) {
@@ -62,14 +75,21 @@ function _render_action_buttons(frm) {
 
     const s = frm.doc.status;
 
-    if (s === "Draft") {
+    if (s === "Draft" && frm._posting_ready === true) {
         frm.add_custom_button(__("▶ Start Post"), () => _start_post(frm))
             .addClass("btn-primary");
     }
 
-    if (s === "Failed") {
+    if (s === "Failed" && frm._posting_ready === true) {
         frm.add_custom_button(__("⟳ Retry Post"), () => _start_post(frm))
             .addClass("btn-danger");
+    }
+
+    if (["Draft", "Failed"].includes(s) && frm._posting_block_message) {
+        frm.dashboard.set_headline_alert(
+            frm._posting_block_message,
+            "orange"
+        );
     }
 
     if (["Posted", "Failed"].includes(s)) {
@@ -250,6 +270,15 @@ function _recalculate_row(frm, cdt, cdn) {
 // Posting
 // ----------------------------------------------------------------
 function _start_post(frm) {
+    if (frm._posting_block_message) {
+        frappe.msgprint({
+            title: __("Cannot Post"),
+            message: frm._posting_block_message,
+            indicator: "orange",
+        });
+        return;
+    }
+
     frappe.confirm(
         __("Post this entry for <b>{0}</b>? This will create ERPNext accounting documents.", [frm.doc.store]),
         () => {
@@ -257,13 +286,11 @@ function _start_post(frm) {
                 method: "pos_sales_posting.api.api.start_post",
                 args: { entry_name: frm.doc.name },
                 freeze: true,
-                freeze_message: __("Queuing posting job…"),
+                freeze_message: __("Posting…"),
                 callback(r) {
                     if (!r.exc) {
-                        frappe.show_alert({ message: __("Posting job queued!"), indicator: "green" });
-                        setTimeout(() => frm.reload_doc(), 2000);
-                    } else {
-                        frappe.msgprint(__("Error: ") + (r.exc || "Unknown error"));
+                        frappe.show_alert({ message: __("Posting completed!"), indicator: "green" });
+                        frm.reload_doc();
                     }
                 },
             });

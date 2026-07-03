@@ -52,9 +52,11 @@
     {
       "default": "PSPE-.YYYY.-",
       "fieldname": "naming_series",
-      "fieldtype": "Series",
+      "fieldtype": "Select",
       "label": "Series",
+      "options": "PSPE-.YYYY.-",
       "no_copy": 1,
+      "read_only": 1,
       "reqd": 1,
       "set_only_once": 1
     },
@@ -107,11 +109,12 @@
       "fieldtype": "Column Break"
     },
     {
+      "description": "Customer used on consolidated Sales Invoices when this entry is posted. Defaults from POS Profile; can be changed before posting.",
       "fieldname": "default_customer",
       "fieldtype": "Link",
-      "label": "Default Customer",
+      "label": "Default Customer (for Posting)",
       "options": "Customer",
-      "read_only": 1
+      "reqd": 1
     },
     {
       "fieldname": "amended_from",

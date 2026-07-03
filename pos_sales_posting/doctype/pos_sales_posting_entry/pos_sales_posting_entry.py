@@ -7,6 +7,16 @@ from frappe.utils import flt
 class POSSalesPostingEntry(Document):
 
     def validate(self):
+        if not self.naming_series:
+            from pos_sales_posting.constants import ENTRY_NAMING_SERIES
+
+            self.naming_series = ENTRY_NAMING_SERIES
+        if not self.default_customer and self.pos_profile:
+            self.default_customer = frappe.db.get_value(
+                "POS Profile", self.pos_profile, "custom_default_customer"
+            )
+        if not self.default_customer:
+            frappe.throw(_("Default Customer is required for posting."))
         self._calculate_payment_summary()
 
     def before_save(self):
@@ -14,7 +24,7 @@ class POSSalesPostingEntry(Document):
         self.total_net_vat = flt(self.total_vat) - flt(self.total_return_vat)
 
     def on_cancel(self):
-        if self.status not in ("Posted", "Failed", "Cancelled"):
+        if self.status not in ("Posted", "Failed"):
             frappe.throw(_("Only Posted or Failed entries can be cancelled."))
         self._cancel_posted_documents()
 
@@ -30,23 +40,22 @@ class POSSalesPostingEntry(Document):
         self.pos_closing_entry = None
 
     def validate_before_amend(self):
-        """Block amend if consolidated invoices already exist for this store/date."""
-        existing_sinv = frappe.db.get_value(
-            "Sales Invoice",
+        """Block amend only if another Posted entry still owns consolidated invoices."""
+        posted_entry = frappe.db.get_value(
+            "POS Sales Posting Entry",
             {
-                "is_consolidated": 1,
-                "pos_profile": self.pos_profile,
-                "posting_date": self.business_date,
-                "docstatus": 1,
-                "is_return": 0,
+                "store": self.store,
+                "business_date": self.business_date,
+                "status": "Posted",
+                "name": ["!=", self.name],
             },
             "name",
         )
-        if existing_sinv:
+        if posted_entry:
             frappe.throw(
-                _("Cannot amend. Consolidated Sales Invoice {0} already exists for {1} on {2}. "
-                  "Cancel it first before re-posting.").format(
-                    frappe.utils.get_link_to_form("Sales Invoice", existing_sinv),
+                _("Cannot amend. POS Sales Posting Entry {0} is already Posted for {1} on {2}. "
+                  "Cancel that entry first.").format(
+                    frappe.utils.get_link_to_form("POS Sales Posting Entry", posted_entry),
                     self.store,
                     self.business_date,
                 )
@@ -62,25 +71,12 @@ class POSSalesPostingEntry(Document):
     def start_post(self):
         if self.status == "Posted":
             frappe.throw(_("This entry has already been posted."))
-        if self.status in ("Queue", "Running"):
-            frappe.throw(_("Posting is already in progress."))
+        if self.status == "Running":
+            frappe.throw(_("Posting is already in progress. Refresh the page and try again."))
 
-        frappe.db.sql("""UPDATE `tabPOS Sales Posting Entry`
-            SET status='Queue', error_message='' WHERE name=%s""", self.name)
-        frappe.db.commit()
+        from pos_sales_posting.utils.posting_engine import post_entry
 
-        frappe.enqueue(
-            "pos_sales_posting.utils.posting_engine.post_entry",
-            queue="long",
-            timeout=3600,
-            job_name=f"POS Post | {self.name}",
-            entry_name=self.name,
-        )
-
-        frappe.msgprint(
-            _("Posting job has been queued. Refresh to see status."),
-            alert=True,
-        )
+        post_entry(self.name)
 
     def cancel_posting(self):
         """Called from JS Cancel Posting button."""
@@ -129,23 +125,14 @@ class POSSalesPostingEntry(Document):
             except Exception as e:
                 errors.append(f"Journal Entry {je_name}: {e}")
 
-        # 3. Reset POS Invoice status
-        pos_profiles = frappe.get_all(
-            "POS Profile", filters={"warehouse": self.store}, pluck="name")
-        if pos_profiles:
-            placeholders = ", ".join(["%s"] * len(pos_profiles))
-            frappe.db.sql(f"""
-                UPDATE `tabPOS Invoice`
-                SET status='Paid', consolidated_invoice=NULL
-                WHERE pos_profile IN ({placeholders})
-                    AND posting_date=%s AND is_return=0 AND docstatus=1
-            """, tuple(pos_profiles) + (self.business_date,))
-            frappe.db.sql(f"""
-                UPDATE `tabPOS Invoice`
-                SET status='Return', consolidated_invoice=NULL
-                WHERE pos_profile IN ({placeholders})
-                    AND posting_date=%s AND is_return=1 AND docstatus=1
-            """, tuple(pos_profiles) + (self.business_date,))
+        # 3. Cancel orphan consolidated invoices from failed post attempts
+        from pos_sales_posting.utils.posting_engine import (
+            cancel_orphan_consolidated_invoices_for_entry,
+            reset_pos_invoices_for_entry,
+        )
+
+        cancel_orphan_consolidated_invoices_for_entry(self)
+        reset_pos_invoices_for_entry(self)
 
         # 4. Reset POS Opening Entries to Open & update child table
         for row in self.opening_entries:

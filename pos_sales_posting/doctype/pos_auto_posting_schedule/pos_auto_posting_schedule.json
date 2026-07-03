@@ -24,10 +24,12 @@
     {
       "default": "PAPS-.YYYY.-",
       "fieldname": "naming_series",
-      "fieldtype": "Series",
+      "fieldtype": "Select",
       "label": "Series",
+      "options": "PAPS-.YYYY.-",
       "no_copy": 1,
       "print_hide": 1,
+      "read_only": 1,
       "reqd": 1,
       "set_only_once": 1
     },

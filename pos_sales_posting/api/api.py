@@ -31,10 +31,19 @@ def close_process(process_name: str):
 
 
 @frappe.whitelist()
+def get_posting_readiness(entry_name: str):
+	entry = frappe.get_doc("POS Sales Posting Entry", entry_name)
+	from pos_sales_posting.utils.posting_engine import get_posting_readiness as _readiness
+
+	return _readiness(entry)
+
+
+@frappe.whitelist()
 def start_post(entry_name: str):
     doc = frappe.get_doc("POS Sales Posting Entry", entry_name)
     doc.start_post()
-    return {"status": "queued", "name": entry_name}
+    doc.reload()
+    return {"status": doc.status, "name": entry_name}
 
 
 @frappe.whitelist()
@@ -56,10 +65,16 @@ def get_process_status(process_name: str):
 
 @frappe.whitelist()
 def get_warehouses_for_pos():
+    from pos_sales_posting.utils.warehouse import get_warehouses_for_posting
+
+    names = get_warehouses_for_posting(auto_enable_from_modern_pos=False)
+    if not names:
+        return []
     return frappe.get_all(
         "Warehouse",
-        filters={"custom_include_in_pos_sales_posting": 1, "disabled": 0},
+        filters={"name": ["in", names]},
         fields=["name", "warehouse_name"],
+        order_by="name asc",
     )
 
 
@@ -74,24 +89,35 @@ def cancel_posting(entry_name: str):
 @frappe.whitelist()
 def amend_posting(entry_name: str):
     """Reset a Cancelled POS Sales Posting Entry to Draft for re-posting."""
-    # Check for existing consolidated invoices
     entry = frappe.get_doc("POS Sales Posting Entry", entry_name)
-    existing = frappe.db.get_value(
-        "Sales Invoice",
+    if entry.status != "Cancelled":
+        frappe.throw(_("Only Cancelled entries can be reset for re-posting."))
+
+    posted_entry = frappe.db.get_value(
+        "POS Sales Posting Entry",
         {
-            "is_consolidated": 1,
-            "pos_profile": entry.pos_profile,
-            "posting_date": entry.business_date,
-            "docstatus": 1,
-            "is_return": 0,
+            "store": entry.store,
+            "business_date": entry.business_date,
+            "status": "Posted",
+            "name": ["!=", entry.name],
         },
         "name",
     )
-    if existing:
+    if posted_entry:
         frappe.throw(
-            f"Cannot re-post. Consolidated Sales Invoice {existing} already exists "
-            f"for {entry.store} on {entry.business_date}. Cancel it first."
+            _("Cannot re-post. POS Sales Posting Entry {0} is already Posted for {1} on {2}. "
+              "Cancel that entry first.").format(
+                posted_entry, entry.store, entry.business_date
+            )
         )
+
+    from pos_sales_posting.utils.posting_engine import (
+        cancel_orphan_consolidated_invoices_for_entry,
+        reset_pos_invoices_for_entry,
+    )
+
+    cancelled = cancel_orphan_consolidated_invoices_for_entry(entry)
+    reset_pos_invoices_for_entry(entry)
 
     frappe.db.sql("""UPDATE `tabPOS Sales Posting Entry`
         SET status='Draft', error_message='',
@@ -103,4 +129,11 @@ def amend_posting(entry_name: str):
             pos_closing_entry=NULL
         WHERE name=%s""", entry_name)
     frappe.db.commit()
-    return {"status": "Draft", "name": entry_name}
+
+    if cancelled:
+        frappe.msgprint(
+            _("Cancelled leftover consolidated invoice(s): {0}").format(", ".join(cancelled)),
+            alert=True,
+        )
+
+    return {"status": "Draft", "name": entry_name, "cancelled_invoices": cancelled}

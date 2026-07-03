@@ -13,6 +13,9 @@ frappe.ui.form.on("POS Auto Posting Schedule", {
     },
 
     onload(frm) {
+        if (frm.is_new() && !frm.doc.naming_series) {
+            frm.set_value("naming_series", "PAPS-.YYYY.-");
+        }
         if (frm.is_new()) {
             const today = frappe.datetime.get_today();
             frm.set_value("from_date", today);

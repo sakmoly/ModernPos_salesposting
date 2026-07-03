@@ -14,10 +14,10 @@ def cleanup_stale_jobs():
     """
     two_hours_ago = add_to_date(now_datetime(), hours=-2)
 
-    # Stale POS Sales Posting Entry
+    # Stale POS Sales Posting Entry — Running or Queue with no worker progress
     stale_entries = frappe.get_all(
         "POS Sales Posting Entry",
-        filters={"status": "Running", "modified": ["<", two_hours_ago]},
+        filters={"status": ["in", ["Running", "Queue"]], "modified": ["<", two_hours_ago]},
         pluck="name",
     )
     for name in stale_entries:
@@ -26,7 +26,10 @@ def cleanup_stale_jobs():
             name,
             {
                 "status": "Failed",
-                "error_message": "Job timed out (auto-reset by scheduler).",
+                "error_message": (
+                    "Posting job timed out or background worker did not run. "
+                    "Ensure bench long worker is active, then click Retry Post."
+                ),
             },
         )
 

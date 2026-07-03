@@ -3,11 +3,17 @@ frappe.ui.form.on("Process POS Sales Posting", {
         frm._polling = false;
         frm._poll_interval = null;
         frm.set_df_property("stores", "read_only", 1);
+        if (!frm.doc.naming_series) {
+            frm.set_value("naming_series", "PSP-.YYYY.-");
+        }
         _render_action_buttons(frm);
         _render_progress_dashboard(frm);
         _setup_realtime(frm);
     },
     onload(frm) {
+        if (!frm.doc.naming_series) {
+            frm.set_value("naming_series", "PSP-.YYYY.-");
+        }
         if (frm.is_new()) {
             frm.set_value("business_date", frappe.datetime.get_today());
         }

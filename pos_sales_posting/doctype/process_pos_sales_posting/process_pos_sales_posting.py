@@ -8,6 +8,10 @@ class ProcessPOSSalesPosting(Document):
     def validate(self):
         if not self.business_date:
             frappe.throw(_("Business Date is required."))
+        if not self.naming_series:
+            from pos_sales_posting.constants import PROCESS_NAMING_SERIES
+
+            self.naming_series = PROCESS_NAMING_SERIES
 
     def on_trash(self):
         """
@@ -42,13 +46,9 @@ class ProcessPOSSalesPosting(Document):
     def start_process(self):
         self._validate_not_already_running()
 
-        warehouses = frappe.get_all(
-            "Warehouse",
-            filters={"custom_include_in_pos_sales_posting": 1, "disabled": 0},
-            pluck="name",
-        )
-        if not warehouses:
-            frappe.throw(_("No warehouses are marked for POS Sales Posting."))
+        from pos_sales_posting.utils.warehouse import throw_if_no_posting_warehouses
+
+        warehouses = throw_if_no_posting_warehouses()
 
         self.db_set("status", "Running", update_modified=False)
         frappe.db.delete("Process POS Sales Posting Store", {"parent": self.name})

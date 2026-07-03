@@ -266,5 +266,8 @@ CUSTOM_FIELDS = {
 def create_custom_fields_for_app():
     """Main entry point."""
     create_custom_fields(CUSTOM_FIELDS, update=True)
+    from pos_sales_posting.utils.naming_series import ensure_naming_series
+
+    ensure_naming_series()
     frappe.db.commit()
     print("✅ POS Sales Posting custom fields created/updated successfully.")
