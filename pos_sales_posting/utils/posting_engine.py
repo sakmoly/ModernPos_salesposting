@@ -982,6 +982,40 @@ def _patch_pos_receivable_payment_gl():
 		SalesInvoice.make_pos_gl_entries = original
 
 
+@contextmanager
+def _patch_merge_log_default_customer():
+	"""Skip per-invoice customer match; consolidated SI uses posting default customer."""
+	from erpnext.accounts.doctype.pos_invoice_merge_log.pos_invoice_merge_log import (
+		POSInvoiceMergeLog,
+	)
+
+	original_validate = POSInvoiceMergeLog.validate_customer
+	original_merge = POSInvoiceMergeLog.merge_pos_invoice_into
+
+	def patched_validate(self):
+		return
+
+	def patched_merge(self, invoice, data):
+		invoice = original_merge(self, invoice, data)
+		invoice.contact_person = None
+		invoice.contact_email = None
+		return invoice
+
+	POSInvoiceMergeLog.validate_customer = patched_validate
+	POSInvoiceMergeLog.merge_pos_invoice_into = patched_merge
+	try:
+		yield
+	finally:
+		POSInvoiceMergeLog.validate_customer = original_validate
+		POSInvoiceMergeLog.merge_pos_invoice_into = original_merge
+
+
+@contextmanager
+def _patch_pos_merge_for_sales_posting():
+	with _patch_merge_log_default_customer(), _patch_pos_receivable_payment_gl():
+		yield
+
+
 def _find_primary_closing_entry(entry) -> str | None:
 	for row in entry.get("opening_entries") or []:
 		closings = frappe.get_all(
@@ -1113,7 +1147,7 @@ def _consolidate_invoices(invoice_refs, closing_entry_name, entry):
 	sales_invoice = None
 	return_invoice = None
 
-	with _patch_pos_receivable_payment_gl():
+	with _patch_pos_merge_for_sales_posting():
 		for _customer, invoices_acc_dim in invoice_by_customer.items():
 			for invoices in invoices_acc_dim.values():
 				for group in split_invoices(invoices):
